@@ -28,6 +28,7 @@ export type {
   AnalyticsDimension,
   AnalyticsFacts,
   AnalyticsMetric,
+  AnalyticsSort,
   AuditFilterInput,
   CorrectSegmentInput,
   CreateJobInput,
@@ -96,6 +97,11 @@ export type AnalyticsPoint =
   import('./gen/graphql.js').AnalyticsTimeseriesQuery['analyticsTimeseries'][number];
 /** One line of a breakdown. */
 export type AnalyticsRow = import('./gen/graphql.js').AnalyticsBreakdownQuery['analyticsBreakdown'][number];
+/** One page of a breakdown, with the total. */
+export type AnalyticsRowPage =
+  import('./gen/graphql.js').AnalyticsBreakdownPageQuery['analyticsBreakdownPage'];
+/** One page of calls with their insights, with the total. */
+export type AnalyticsCallPage = import('./gen/graphql.js').AnalyticsCallsQuery['analyticsCalls'];
 /** A recording with its insights (null until analysed), as the insights page lists them. */
 export type RecordingWithInsights =
   import('./gen/graphql.js').RecordingsWithInsightsQuery['recordings']['items'][number];
