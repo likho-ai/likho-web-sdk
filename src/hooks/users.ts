@@ -21,6 +21,7 @@ import {
 } from '../operations/users.js';
 import { useLikho } from '../provider.js';
 import { accountKeys } from './account.js';
+import { removeAllButMe } from './cache.js';
 
 export const userKeys = {
   users: ['users'] as const,
@@ -129,7 +130,10 @@ export function useAcceptInvitation() {
   return useMutation({
     mutationFn: async (input: { token: string; name: string; password: string }) =>
       (await client.request(AcceptInvitationMutation, input)).acceptInvitation,
-    onSuccess: (me) => queries.setQueryData(accountKeys.me, me),
+    onSuccess: (me) => {
+      removeAllButMe(queries);
+      queries.setQueryData(accountKeys.me, me);
+    },
   });
 }
 
@@ -148,7 +152,10 @@ export function useResetPassword() {
   return useMutation({
     mutationFn: async (input: { token: string; password: string }) =>
       (await client.request(ResetPasswordMutation, input)).resetPassword,
-    onSuccess: (me) => queries.setQueryData(accountKeys.me, me),
+    onSuccess: (me) => {
+      removeAllButMe(queries);
+      queries.setQueryData(accountKeys.me, me);
+    },
   });
 }
 
