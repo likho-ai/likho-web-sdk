@@ -128,6 +128,13 @@ export function useWorkspaceLive(enabled = true): 'connecting' | 'open' | 'error
   const refresh = useRefreshRecordings();
   const refreshImports = useRefreshImports();
   const [connection, setConnection] = useState<'connecting' | 'open' | 'error'>('connecting');
+  // Kept in refs so that a new callback does not reopen the stream (and drop a pending refresh).
+  const refreshRef = useRef(refresh);
+  const refreshImportsRef = useRef(refreshImports);
+  useEffect(() => {
+    refreshRef.current = refresh;
+    refreshImportsRef.current = refreshImports;
+  });
 
   useEffect(() => {
     if (!enabled) return;
@@ -141,14 +148,14 @@ export function useWorkspaceLive(enabled = true): 'connecting' | 'open' | 'error
         timer = null;
         const ids = [...pending];
         pending.clear();
-        refresh();
-        ids.forEach((id) => refresh(id));
+        refreshRef.current();
+        ids.forEach((id) => refreshRef.current(id));
       }, 500);
     };
     const subscription = subscribeLive(
       client.eventsUrl('/events/recordings'),
       (event) => {
-        if (event.type === 'import') refreshImports();
+        if (event.type === 'import') refreshImportsRef.current();
         else if (event.type !== 'segment') schedule(event.recordingId);
       },
       setConnection,
@@ -157,7 +164,7 @@ export function useWorkspaceLive(enabled = true): 'connecting' | 'open' | 'error
       subscription.close();
       if (timer) clearTimeout(timer);
     };
-  }, [client, enabled, refresh, refreshImports]);
+  }, [client, enabled]);
 
   return connection;
 }

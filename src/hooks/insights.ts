@@ -8,6 +8,7 @@ import {
   RecordingsWithInsightsQuery,
 } from '../operations/insights.js';
 import { useLikho } from '../provider.js';
+import { invalidateInsightSummaries } from './cache.js';
 
 export const insightsKeys = {
   of: (recordingId: string) => ['insights', recordingId] as const,
@@ -63,15 +64,24 @@ export function useAnalyseRecording() {
     mutationFn: async (input: { id: string; force?: boolean }) =>
       (await client.request(AnalyseRecordingMutation, { id: input.id, force: input.force ?? false }))
         .analyseRecording,
-    onSuccess: (insights) => queries.setQueryData(insightsKeys.of(insights.recordingId), insights),
+    onSuccess: (insights) => {
+      queries.setQueryData(insightsKeys.of(insights.recordingId), insights);
+      invalidateInsightSummaries(queries);
+    },
   });
 }
 
-/** A function that refetches a recording's insights (what the live stream calls). */
+/**
+ * A function that refetches a recording's insights (what the live stream calls), and the lists
+ * and analytics they count in.
+ */
 export function useRefreshInsights() {
   const queries = useQueryClient();
   return useCallback(
-    (recordingId: string) => queries.invalidateQueries({ queryKey: insightsKeys.of(recordingId) }),
+    (recordingId: string) => {
+      invalidateInsightSummaries(queries);
+      return queries.invalidateQueries({ queryKey: insightsKeys.of(recordingId) });
+    },
     [queries],
   );
 }

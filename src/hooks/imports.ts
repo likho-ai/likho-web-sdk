@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import type { ImportStatus, RequestImportInput } from '../gen/graphql.js';
 import { ImportQuery, ImportsQuery, RequestImportMutation } from '../operations/imports.js';
 import { useLikho } from '../provider.js';
@@ -46,8 +47,8 @@ export function useRequestImport() {
 /** Refreshes the imports and the recordings, for a live update about an import. */
 export function useRefreshImports() {
   const queryClient = useQueryClient();
-  return () => {
+  return useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: importKeys.all });
     void queryClient.invalidateQueries({ queryKey: recordingKeys.all });
-  };
+  }, [queryClient]);
 }

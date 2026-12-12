@@ -56,3 +56,68 @@ export const AnalyticsBreakdownQuery = graphql(`
     }
   }
 `);
+
+export const AnalyticsBreakdownPageQuery = graphql(`
+  query AnalyticsBreakdownPage(
+    $by: AnalyticsDimension!
+    $since: DateTime!
+    $until: DateTime!
+    $facts: AnalyticsFacts
+    $sort: AnalyticsSort
+    $ascending: Boolean
+    $first: Int
+    $offset: Int
+  ) {
+    analyticsBreakdownPage(
+      by: $by
+      since: $since
+      until: $until
+      facts: $facts
+      sort: $sort
+      ascending: $ascending
+      first: $first
+      offset: $offset
+    ) {
+      total
+      rows {
+        key
+        calls
+        transcribed
+        minutes
+        analysed
+        score
+        negative
+      }
+    }
+  }
+`);
+
+export const AnalyticsCallsQuery = graphql(`
+  query AnalyticsCalls(
+    $since: DateTime!
+    $until: DateTime!
+    $facts: AnalyticsFacts
+    $sort: AnalyticsSort
+    $ascending: Boolean
+    $first: Int
+    $offset: Int
+  ) {
+    analyticsCalls(
+      since: $since
+      until: $until
+      facts: $facts
+      sort: $sort
+      ascending: $ascending
+      first: $first
+      offset: $offset
+    ) {
+      total
+      items {
+        ...RecordingFields
+        insights {
+          ...InsightsFields
+        }
+      }
+    }
+  }
+`);

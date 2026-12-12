@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { uploadFile } from '../client.js';
 import type { CreateJobInput, RecordingFilter, RequestUploadInput } from '../gen/graphql.js';
 import {
@@ -14,6 +14,7 @@ import {
   RequestUploadMutation,
 } from '../operations/recordings.js';
 import { useLikho } from '../provider.js';
+import { invalidateInsightSummaries } from './cache.js';
 
 export const recordingKeys = {
   all: ['recordings'] as const,
@@ -129,9 +130,14 @@ export function useCancelJob() {
 export function useDeleteRecording() {
   const client = useLikho();
   const refresh = useRefreshRecordings();
+  const queries = useQueryClient();
   return useMutation({
     mutationFn: (input: { id: string }) => client.request(DeleteRecordingMutation, input),
-    onSuccess: () => refresh(),
+    onSuccess: (_data, input) => {
+      refresh();
+      void queries.invalidateQueries({ queryKey: ['insights', input.id] });
+      invalidateInsightSummaries(queries);
+    },
   });
 }
 
@@ -160,6 +166,11 @@ export function useUploader(options: { source?: 'upload'; onUploaded?: (recordin
   const refresh = useRefreshRecordings();
   const [items, setItems] = useState<UploadItem[]>([]);
   const queue = useRef<Promise<void>>(Promise.resolve());
+  // Read when each upload ends, so the caller's latest callback is the one called.
+  const onUploaded = useRef(options.onUploaded);
+  useEffect(() => {
+    onUploaded.current = options.onUploaded;
+  });
 
   const update = (key: string, patch: Partial<UploadItem>) =>
     setItems((list) => list.map((item) => (item.key === key ? { ...item, ...patch } : item)));
@@ -193,7 +204,7 @@ export function useUploader(options: { source?: 'upload'; onUploaded?: (recordin
         duplicateOfId: answer.duplicateOf,
       });
       refresh(requestUpload.recording.id);
-      options.onUploaded?.(requestUpload.recording.id);
+      onUploaded.current?.(requestUpload.recording.id);
     } catch (error) {
       update(key, { state: 'failed', error: error instanceof Error ? error.message : String(error) });
     }

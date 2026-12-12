@@ -24,6 +24,20 @@ export type AnalyticsFacts = {
 export type AnalyticsMetric =
   'analysed' | 'calls' | 'minutes' | 'negative' | 'realtimeFactor' | 'score' | 'transcribed';
 
+/** The order of a breakdown (key, calls, minutes, analysed, score, negative) or of a list of calls (callTime, name, agent, campaign, minutes, score, sentiment). Values a row or call lacks come last. */
+export type AnalyticsSort =
+  | 'agent'
+  | 'analysed'
+  | 'callTime'
+  | 'calls'
+  | 'campaign'
+  | 'key'
+  | 'minutes'
+  | 'name'
+  | 'negative'
+  | 'score'
+  | 'sentiment';
+
 export type AttributeInput = {
   key: string;
   value: string;
@@ -31,9 +45,17 @@ export type AttributeInput = {
 
 export type AuditFilterInput = {
   action?: string | null | undefined;
+  /** Actions that start with this, e.g. 'user.' for everything about people. */
+  actionPrefix?: string | null | undefined;
   actorId?: string | null | undefined;
+  /** Words found in who, what, which thing, the address or the details; case ignored; all must be found. */
+  query?: string | null | undefined;
+  /** From this moment, inclusive. */
+  since?: string | null | undefined;
   targetId?: string | null | undefined;
   targetKind?: string | null | undefined;
+  /** Before this moment. */
+  until?: string | null | undefined;
 };
 
 export type CorrectSegmentInput = {
@@ -354,6 +376,88 @@ export type AnalyticsBreakdownQuery = {
     score: number;
     negative: number;
   }>;
+};
+
+export type AnalyticsBreakdownPageQueryVariables = Exact<{
+  by: AnalyticsDimension;
+  since: string;
+  until: string;
+  facts?: AnalyticsFacts | null | undefined;
+  sort?: AnalyticsSort | null | undefined;
+  ascending?: boolean | null | undefined;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+export type AnalyticsBreakdownPageQuery = {
+  analyticsBreakdownPage: {
+    total: number;
+    rows: Array<{
+      key: string;
+      calls: number;
+      transcribed: number;
+      minutes: number;
+      analysed: number;
+      score: number;
+      negative: number;
+    }>;
+  };
+};
+
+export type AnalyticsCallsQueryVariables = Exact<{
+  since: string;
+  until: string;
+  facts?: AnalyticsFacts | null | undefined;
+  sort?: AnalyticsSort | null | undefined;
+  ascending?: boolean | null | undefined;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+export type AnalyticsCallsQuery = {
+  analyticsCalls: {
+    total: number;
+    items: Array<{
+      id: string;
+      originalName: string;
+      mediaId: string;
+      sizeBytes: number;
+      sha256: string;
+      durationSeconds: number;
+      channels: number;
+      sampleRate: number;
+      source: string;
+      externalId: string;
+      status: RecordingStatus;
+      failureReason: string;
+      latestTranscriptId: string;
+      detectedLanguage: string;
+      languageProbability: number;
+      callTime: string;
+      createdAt: string;
+      updatedAt: string;
+      insights: {
+        id: string;
+        transcriptId: string;
+        recordingId: string;
+        transcriptVersion: number;
+        summary: string;
+        intent: string;
+        products: Array<string>;
+        sentiment: string;
+        scoreTotal: number;
+        scoreMax: number;
+        model: string;
+        inputTokens: number;
+        outputTokens: number;
+        formVersion: string;
+        createdAt: string | null;
+        checks: Array<{ key: string; label: string; answer: string; evidence: string }>;
+        scores: Array<{ key: string; label: string; score: number; max: number; reason: string }>;
+      } | null;
+      attributes: Array<{ key: string; value: string }>;
+    }>;
+  };
 };
 
 export type DialerCampaignsQueryVariables = Exact<{
@@ -2965,6 +3069,356 @@ export const AnalyticsBreakdownDocument = {
     },
   ],
 } as unknown as DocumentNode<AnalyticsBreakdownQuery, AnalyticsBreakdownQueryVariables>;
+export const AnalyticsBreakdownPageDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AnalyticsBreakdownPage' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'by' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'AnalyticsDimension' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'since' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'DateTime' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'until' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'DateTime' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'facts' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'AnalyticsFacts' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'sort' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'AnalyticsSort' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ascending' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'analyticsBreakdownPage' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'by' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'by' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'since' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'since' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'until' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'until' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'facts' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'facts' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'sort' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'sort' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'ascending' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'ascending' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'offset' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'rows' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'calls' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'transcribed' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'minutes' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'analysed' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'score' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'negative' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AnalyticsBreakdownPageQuery, AnalyticsBreakdownPageQueryVariables>;
+export const AnalyticsCallsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AnalyticsCalls' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'since' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'DateTime' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'until' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'DateTime' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'facts' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'AnalyticsFacts' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'sort' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'AnalyticsSort' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ascending' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'analyticsCalls' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'since' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'since' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'until' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'until' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'facts' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'facts' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'sort' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'sort' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'ascending' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'ascending' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'offset' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'RecordingFields' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'insights' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'FragmentSpread', name: { kind: 'Name', value: 'InsightsFields' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'RecordingFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Recording' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'originalName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mediaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sizeBytes' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sha256' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'durationSeconds' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'channels' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sampleRate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'source' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'externalId' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'attributes' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+              ],
+            },
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'failureReason' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'latestTranscriptId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'detectedLanguage' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'languageProbability' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'callTime' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updatedAt' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'InsightsFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Insights' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'transcriptId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'recordingId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'transcriptVersion' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'summary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'intent' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'products' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sentiment' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'checks' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'label' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'answer' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'evidence' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'scores' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'label' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'score' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'max' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'reason' } },
+              ],
+            },
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'scoreTotal' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scoreMax' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'model' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inputTokens' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'outputTokens' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'formVersion' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AnalyticsCallsQuery, AnalyticsCallsQueryVariables>;
 export const DialerCampaignsDocument = {
   kind: 'Document',
   definitions: [
