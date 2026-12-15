@@ -111,6 +111,10 @@ export type GlossaryTermInput = {
 
 export type ImportStatus = 'completed' | 'failed' | 'requested';
 
+export type InsightsSettingsInput = {
+  model?: string | null | undefined;
+};
+
 export type InviteUserInput = {
   email: string;
   name?: string | null | undefined;
@@ -216,6 +220,7 @@ export type SearchFilter = {
 export type SettingsInput = {
   autoTranscribe?: boolean | null | undefined;
   dialer?: DialerSettingsInput | null | undefined;
+  insights?: InsightsSettingsInput | null | undefined;
 };
 
 export type SpellingInput = {
@@ -271,6 +276,7 @@ export type SettingsQuery = {
       phoneDigits: number;
       writebackEnabled: boolean;
     };
+    insights: { model: string };
   };
 };
 
@@ -291,6 +297,7 @@ export type UpdateSettingsMutation = {
       phoneDigits: number;
       writebackEnabled: boolean;
     };
+    insights: { model: string };
   };
 };
 
@@ -2584,6 +2591,14 @@ export const SettingsDocument = {
                     ],
                   },
                 },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'insights' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'model' } }],
+                  },
+                },
               ],
             },
           },
@@ -2641,6 +2656,14 @@ export const UpdateSettingsDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'phoneDigits' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'writebackEnabled' } },
                     ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'insights' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'model' } }],
                   },
                 },
               ],

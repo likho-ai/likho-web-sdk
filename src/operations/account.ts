@@ -50,6 +50,9 @@ export const SettingsQuery = graphql(`
         phoneDigits
         writebackEnabled
       }
+      insights {
+        model
+      }
     }
   }
 `);
@@ -67,6 +70,9 @@ export const UpdateSettingsMutation = graphql(`
         pollIntervalSeconds
         phoneDigits
         writebackEnabled
+      }
+      insights {
+        model
       }
     }
   }
