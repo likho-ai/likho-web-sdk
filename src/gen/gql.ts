@@ -17,8 +17,8 @@ type Documents = {
   '\n  query Me {\n    me {\n      id\n      email\n      name\n      role\n      workspace {\n        id\n        name\n      }\n    }\n  }\n': typeof types.MeDocument;
   '\n  mutation Login($email: String!, $password: String!) {\n    login(email: $email, password: $password) {\n      id\n      email\n      name\n      role\n      workspace {\n        id\n        name\n      }\n    }\n  }\n': typeof types.LoginDocument;
   '\n  mutation Logout {\n    logout\n  }\n': typeof types.LogoutDocument;
-  '\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n': typeof types.SettingsDocument;
-  '\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n': typeof types.UpdateSettingsDocument;
+  '\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n': typeof types.SettingsDocument;
+  '\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n': typeof types.UpdateSettingsDocument;
   '\n  query ApiKeys {\n    apiKeys {\n      id\n      name\n      createdAt\n      lastUsedAt\n      revokedAt\n    }\n  }\n': typeof types.ApiKeysDocument;
   '\n  mutation CreateApiKey($name: String!) {\n    createApiKey(name: $name) {\n      id\n      key\n    }\n  }\n': typeof types.CreateApiKeyDocument;
   '\n  mutation RevokeApiKey($id: String!) {\n    revokeApiKey(id: $id)\n  }\n': typeof types.RevokeApiKeyDocument;
@@ -114,9 +114,9 @@ const documents: Documents = {
   '\n  mutation Login($email: String!, $password: String!) {\n    login(email: $email, password: $password) {\n      id\n      email\n      name\n      role\n      workspace {\n        id\n        name\n      }\n    }\n  }\n':
     types.LoginDocument,
   '\n  mutation Logout {\n    logout\n  }\n': types.LogoutDocument,
-  '\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n':
+  '\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n':
     types.SettingsDocument,
-  '\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n':
+  '\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n':
     types.UpdateSettingsDocument,
   '\n  query ApiKeys {\n    apiKeys {\n      id\n      name\n      createdAt\n      lastUsedAt\n      revokedAt\n    }\n  }\n':
     types.ApiKeysDocument,
@@ -326,14 +326,14 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n',
-): (typeof documents)['\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n'];
+  source: '\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query Settings {\n    settings {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n',
-): (typeof documents)['\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n    }\n  }\n'];
+  source: '\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n',
+): (typeof documents)['\n  mutation UpdateSettings($input: SettingsInput!) {\n    updateSettings(input: $input) {\n      autoTranscribe\n      dialer {\n        scheduleEnabled\n        campaigns\n        minTalkSeconds\n        dailyLimit\n        batchLimit\n        pollIntervalSeconds\n        phoneDigits\n        writebackEnabled\n      }\n      insights {\n        model\n      }\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
