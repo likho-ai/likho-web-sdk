@@ -9,6 +9,8 @@ import { useCorrectSegment, useTranscript } from '../src/hooks/transcripts.js';
 import {
   lastDays,
   useAnalyticsBreakdown,
+  useAnalyticsBreakdownPage,
+  useAnalyticsCalls,
   useAnalyticsOverview,
   useAnalyticsTimeseries,
   yesterday,
@@ -243,6 +245,52 @@ describe('hooks', () => {
       since: new Date(2026, 8, 29).toISOString(),
       until: new Date(2026, 9, 6).toISOString(),
     });
+  });
+
+  it('the paged analytics hooks send the page and sort, and return the rows with the total', async () => {
+    const asked: Record<string, unknown>[] = [];
+    const client = fakeApi({
+      AnalyticsBreakdownPage: (v) => {
+        asked.push(v);
+        return {
+          analyticsBreakdownPage: {
+            total: 31,
+            rows: [
+              { key: 'asha', calls: 7, transcribed: 7, minutes: 15, analysed: 3, score: 0.8, negative: 1 },
+            ],
+          },
+        };
+      },
+      AnalyticsCalls: (v) => {
+        asked.push(v);
+        return { analyticsCalls: { total: 120, items: [] } };
+      },
+    });
+    const wrapper = wrapperFor(client);
+    const window = { since: '2026-10-01T00:00:00.000Z', until: '2026-10-03T00:00:00.000Z' };
+    const rows = renderHook(
+      () =>
+        useAnalyticsBreakdownPage('agent', window, { first: 25, offset: 25, sort: 'score', ascending: true }),
+      { wrapper },
+    );
+    await waitFor(() => expect(rows.result.current.data?.total).toBe(31));
+    expect(rows.result.current.data?.rows[0]?.key).toBe('asha');
+    expect(asked[0]).toEqual({
+      by: 'agent',
+      ...window,
+      first: 25,
+      offset: 25,
+      sort: 'score',
+      ascending: true,
+    });
+    const calls = renderHook(
+      () => useAnalyticsCalls(window, { first: 50, offset: 0 }, { campaign: 'sale' }),
+      {
+        wrapper,
+      },
+    );
+    await waitFor(() => expect(calls.result.current.data?.total).toBe(120));
+    expect(asked[1]).toEqual({ ...window, facts: { campaign: 'sale' }, first: 50, offset: 0 });
   });
 
   it('useSearch asks only with words, and useRequestImport refreshes the imports', async () => {
