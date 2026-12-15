@@ -1,7 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { AnalyticsBucket, AnalyticsDimension, AnalyticsFacts, AnalyticsMetric } from '../gen/graphql.js';
+import type {
+  AnalyticsBucket,
+  AnalyticsDimension,
+  AnalyticsFacts,
+  AnalyticsMetric,
+  AnalyticsSort,
+} from '../gen/graphql.js';
 import {
+  AnalyticsBreakdownPageQuery,
   AnalyticsBreakdownQuery,
+  AnalyticsCallsQuery,
   AnalyticsOverviewQuery,
   AnalyticsTimeseriesQuery,
 } from '../operations/analytics.js';
@@ -39,7 +47,22 @@ export const analyticsKeys = {
     ['analytics', 'timeseries', metric, bucket, w.since, w.until, facts ?? {}] as const,
   breakdown: (by: string, w: AnalyticsWindow, facts: AnalyticsFacts | undefined, limit: number | undefined) =>
     ['analytics', 'breakdown', by, w.since, w.until, facts ?? {}, limit ?? 0] as const,
+  breakdownPage: (by: string, w: AnalyticsWindow, facts: AnalyticsFacts | undefined, page: AnalyticsPage) =>
+    ['analytics', 'breakdown-page', by, w.since, w.until, facts ?? {}, page] as const,
+  calls: (w: AnalyticsWindow, facts: AnalyticsFacts | undefined, page: AnalyticsPage) =>
+    ['analytics', 'calls', w.since, w.until, facts ?? {}, page] as const,
 };
+
+/**
+ * One page of a list the server sorts: `first` rows (1 to 500) after skipping `offset`, in the
+ * order of `sort` (the server's default when left out), largest or newest first unless `ascending`.
+ */
+export interface AnalyticsPage {
+  first: number;
+  offset: number;
+  sort?: AnalyticsSort;
+  ascending?: boolean;
+}
 
 const ready = (w: AnalyticsWindow) => Boolean(w.since && w.until);
 
@@ -89,6 +112,38 @@ export function useAnalyticsBreakdown(
       (await client.request(AnalyticsBreakdownQuery, { by, ...window, facts, limit })).analyticsBreakdown,
     enabled: ready(window),
     staleTime: 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One page of a breakdown, sorted on the server, with the total for paging. */
+export function useAnalyticsBreakdownPage(
+  by: AnalyticsDimension,
+  window: AnalyticsWindow,
+  page: AnalyticsPage,
+  facts?: AnalyticsFacts,
+) {
+  const client = useLikho();
+  return useQuery({
+    queryKey: analyticsKeys.breakdownPage(by, window, facts, page),
+    queryFn: async () =>
+      (await client.request(AnalyticsBreakdownPageQuery, { by, ...window, facts, ...page }))
+        .analyticsBreakdownPage,
+    enabled: ready(window),
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One page of the window's calls with their insights, sorted on the server, with the total. */
+export function useAnalyticsCalls(window: AnalyticsWindow, page: AnalyticsPage, facts?: AnalyticsFacts) {
+  const client = useLikho();
+  return useQuery({
+    queryKey: analyticsKeys.calls(window, facts, page),
+    queryFn: async () =>
+      (await client.request(AnalyticsCallsQuery, { ...window, facts, ...page })).analyticsCalls,
+    enabled: ready(window),
+    staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
 }

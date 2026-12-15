@@ -13,6 +13,7 @@ import {
 } from '../operations/account.js';
 import type { SettingsInput } from '../gen/graphql.js';
 import { useLikho } from '../provider.js';
+import { removeAllButMe } from './cache.js';
 
 export const accountKeys = {
   me: ['me'] as const,
@@ -43,6 +44,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: (input: { email: string; password: string }) => client.request(LoginMutation, input),
     onSuccess: (data) => {
+      removeAllButMe(queries);
       queries.setQueryData(accountKeys.me, data.login);
     },
   });
@@ -55,7 +57,7 @@ export function useLogout() {
     mutationFn: () => client.request(LogoutMutation),
     onSuccess: () => {
       queries.setQueryData(accountKeys.me, null);
-      queries.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
+      removeAllButMe(queries);
     },
   });
 }

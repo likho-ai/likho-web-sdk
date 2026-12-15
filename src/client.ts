@@ -134,6 +134,10 @@ export function uploadFile(
   options: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {},
 ): Promise<{ mediaId: string; sha256: string; sizeBytes: number; duplicateOf?: string }> {
   return new Promise((resolve, reject) => {
+    if (options.signal?.aborted) {
+      reject(new LikhoError('error', 'The upload was cancelled.'));
+      return;
+    }
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', uploadUrl);
     xhr.upload.onprogress = (event) => {
@@ -162,7 +166,7 @@ export function uploadFile(
       const code: ErrorCode = xhr.status === 413 ? 'invalid' : xhr.status === 403 ? 'forbidden' : 'error';
       reject(new LikhoError(code, error.message ?? `The upload was refused (${xhr.status}).`));
     };
-    options.signal?.addEventListener('abort', () => xhr.abort());
+    options.signal?.addEventListener('abort', () => xhr.abort(), { once: true });
     if (file.type) xhr.setRequestHeader('content-type', file.type);
     xhr.send(file);
   });
